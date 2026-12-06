@@ -1,5 +1,5 @@
 ---
-titel: 'Beispiel: Axolotl'
+titel: Axolotl
 kategorie: Tiere
 datum: 2026-10-28
 bilder:
@@ -10,4 +10,6 @@ druckzeit: 1,3 h
 entwurf: false
 ---
 
-Das ist ein nachtleuchtendes Axolotl.
+Das ist ein nachtleuchtendes Axolotl. 
+
+Modellquelle: Molodos
