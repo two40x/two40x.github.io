@@ -11,3 +11,5 @@ entwurf: false
 ---
 
 Das Fidget sieht aus wie ein cooler Wirbel. Es hat viele kleine Stufen und dreht sich spiralförmig nach innen.
+
+Modellquelle: BigDeX
