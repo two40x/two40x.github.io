@@ -10,6 +10,9 @@ interface Props {
 }
 
 const { titel, beschreibung } = Astro.props;
+// Solange nur Platzhalter-Fotos drin sind: Suchmaschinen (Google & Co.) sollen die Seite nicht aufnehmen.
+// Sobald echte Modelle da sind, hier auf true stellen.
+const fuerSuchmaschinenSichtbar = false;
 ---
 
 <!doctype html>
@@ -24,6 +27,7 @@ const { titel, beschreibung } = Astro.props;
     <meta property="og:title" content={titel} />
     <meta property="og:description" content={beschreibung} />
     <meta name="referrer" content="no-referrer" />
+    {!fuerSuchmaschinenSichtbar && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Markiert, dass JavaScript läuft (für den Einblend-Ersatz in älteren Browsern). -->
