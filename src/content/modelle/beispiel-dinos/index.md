@@ -1,12 +1,13 @@
 ---
-titel: "Beispiel: Dinos"
+titel: 'Beispiel: Fidget Stern'
 kategorie: Spielzeug
 datum: 2026-11-03
 bilder:
-  - foto-1.webp
-  - foto-2.webp
+  - schwarze-spiralsterne-auf-warmem-holz.webp
+  - schwarze-sternobjekte-auf-holzoberflaeche.webp
 material: PLA
-druckzeit: 4 h 15 min
-schichthoehe: 0,2 mm
+druckzeit: 1,7 h
+entwurf: false
 ---
-Das ist ein Beispiel-Modell mit einem Platzhalter-Foto, damit man sieht, wie die Seite aussieht. Hier erzählt er später, was das Modell ist, warum er es gedruckt hat und was knifflig war.
+
+Das Fidget sieht aus wie ein cooler Wirbel. Es hat viele kleine Stufen und dreht sich spiralförmig nach innen.
