@@ -272,6 +272,23 @@ const { kuenstlername } = Astro.props;
       padding: 36px 16px 32px;
       gap: 8px;
     }
+    /* Am Handy: Jede Bildhälfte hängt an ihrem Rand, damit die leuchtenden Ecken
+       sichtbar bleiben (sonst schneidet das schmale Format sie ab). */
+    .hintergrund {
+      width: auto;
+      max-width: none;
+      height: 100%;
+    }
+    .hintergrund.links {
+      left: -23vw;
+      right: auto;
+      mask-image: linear-gradient(to right, #000 calc(23vw + 40vw), transparent calc(23vw + 50vw));
+    }
+    .hintergrund.rechts {
+      left: auto;
+      right: -23vw;
+      mask-image: linear-gradient(to left, #000 calc(23vw + 40vw), transparent calc(23vw + 50vw));
+    }
     .vitrine {
       flex: none;
       min-height: 0;
