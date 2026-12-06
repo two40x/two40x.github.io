@@ -1,6 +1,6 @@
 ---
 titel: 'Beispiel: Fidget Stern'
-kategorie: Spielzeug
+kategorie: Fidget
 datum: 2026-11-03
 bilder:
   - schwarze-spiralsterne-auf-warmem-holz.webp
