@@ -33,7 +33,21 @@ const SICHTBAR = 8;
 
 <section id="sammlung" class="kopf huelle" aria-labelledby="sammlung-titel">
   <p class="etikett">Die Sammlung</p>
-  <h2 id="sammlung-titel" class="titel riesig">Frisch aus<br />dem Drucker</h2>
+  <h2 id="sammlung-titel" class="titel riesig laufband">
+    <span class="nur-vorlesen">Frisch aus dem Drucker</span>
+    {/* Laufschrift: zwei gleiche Hälften, die nahtlos von rechts nach links wandern. */}
+    <span class="band" aria-hidden="true">
+      {[0, 1].map(() => (
+        <span class="haelfte">
+          {[0, 1, 2].map(() => (
+            <span class="stueck">
+              Frisch aus dem Drucker<span class="punkt"></span>
+            </span>
+          ))}
+        </span>
+      ))}
+    </span>
+  </h2>
   {
     gruppen.length > 1 && (
       <nav class="springen" aria-label="Zu einer Kategorie springen">
@@ -128,6 +142,51 @@ const SICHTBAR = 8;
   }
   .riesig {
     font-size: clamp(44px, 6vw, 88px);
+  }
+  /* ---------- Laufschrift „Frisch aus dem Drucker“ ---------- */
+  .laufband {
+    overflow: hidden;
+    line-height: 1.1;
+    padding-block: 0.05em;
+    /* An den Rändern weich ein- und ausblenden. */
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+  .nur-vorlesen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .band {
+    display: flex;
+    width: max-content;
+    animation: laufen 40s linear infinite;
+  }
+  .haelfte,
+  .stueck {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .punkt {
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-inline: 0.55em;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+  @keyframes laufen {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .band {
+      animation: none;
+    }
   }
   .springen {
     display: flex;
