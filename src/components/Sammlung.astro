@@ -71,27 +71,30 @@ const SICHTBAR = 8;
 
       <div class="raster">
         {g.modelle.map((m, mi) => {
-          const [haupt, zweites] = m.data.bilder;
+          const bilder = m.data.bilder;
           const Inhalt = inhalte.get(m.id)!;
           const daten = [m.data.material, m.data.druckzeit, m.data.schichthoehe].filter(Boolean);
           return (
             <article class:list={['karte', 'gleiten', { mehr: mi >= SICHTBAR }]} style="--von: 0px">
-              <div class:list={['bild', { wechsel: zweites }]}>
-                <Image
-                  src={haupt}
-                  alt={`${m.data.titel} – Foto 1`}
-                  widths={[400, 640, 900]}
-                  sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 300px"
-                  class="foto"
-                />
-                {zweites && (
+              <div class:list={['bild', { wechsel: bilder.length > 1 }]} data-fotos>
+                {bilder.map((b, bi) => (
                   <Image
-                    src={zweites}
-                    alt={`${m.data.titel} – Foto 2`}
+                    src={b}
+                    alt={`${m.data.titel} – Foto ${bi + 1}`}
                     widths={[400, 640, 900]}
                     sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 300px"
-                    class="foto zweites"
+                    class:list={['foto', { aktiv: bi === 0, zweites: bi === 1, weitere: bi > 1 }]}
                   />
+                ))}
+                {bilder.length > 1 && (
+                  <>
+                    <button type="button" class="blaettern zurueck" data-blaettern="-1" aria-label="Vorheriges Foto">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+                    </button>
+                    <button type="button" class="blaettern weiter-foto" data-blaettern="1" aria-label="Nächstes Foto">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                  </>
                 )}
               </div>
               <div class="schild">
@@ -285,6 +288,62 @@ const SICHTBAR = 8;
       opacity: 1;
     }
   }
+  /* Fotos ab Nummer 3 gibt es nur zum Blättern am Handy. */
+  .weitere {
+    opacity: 0;
+  }
+
+  /* ---------- Am Handy: mit Pfeilen durch die Fotos blättern ---------- */
+  .blaettern {
+    display: none;
+  }
+  @media (hover: none) {
+    :global(.js) .wechsel .foto {
+      opacity: 0;
+    }
+    :global(.js) .wechsel .foto.aktiv {
+      opacity: 1;
+    }
+    /* Kleine Pfeile unten im Bild. Der sichtbare Kreis ist klein,
+       die Tippfläche drumherum etwas größer, damit man ihn gut trifft. */
+    :global(.js) .wechsel .blaettern {
+      position: absolute;
+      bottom: 2px;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--graphit);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .blaettern::before {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+    .blaettern svg {
+      position: relative;
+      width: 11px;
+      height: 11px;
+    }
+    .blaettern.zurueck {
+      left: 2px;
+    }
+    .blaettern.weiter-foto {
+      right: 2px;
+    }
+    .blaettern:active {
+      scale: 0.92;
+    }
+  }
   .schild {
     display: flex;
     flex-direction: column;
@@ -423,6 +482,18 @@ const SICHTBAR = 8;
 </style>
 
 <script>
+  // Am Handy: Pfeile blättern durch die Fotos eines Modells (am Ende geht es wieder von vorn los).
+  document.querySelectorAll<HTMLButtonElement>('[data-blaettern]').forEach((pfeil) => {
+    pfeil.addEventListener('click', () => {
+      const fotos = [...(pfeil.closest('[data-fotos]')?.querySelectorAll<HTMLElement>('.foto') ?? [])];
+      if (fotos.length < 2) return;
+      const jetzt = Math.max(0, fotos.findIndex((f) => f.classList.contains('aktiv')));
+      const neu = (jetzt + Number(pfeil.dataset.blaettern) + fotos.length) % fotos.length;
+      fotos[jetzt].classList.remove('aktiv');
+      fotos[neu].classList.add('aktiv');
+    });
+  });
+
   // „Weiterlesen“ nur bei Texten zeigen, die abgeschnitten sind.
   const knoepfePruefen = () => {
     document.querySelectorAll<HTMLButtonElement>('[data-weiter]').forEach((knopf) => {
