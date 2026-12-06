@@ -10,6 +10,6 @@ druckzeit: 2,4 h
 entwurf: false
 ---
 
-Der kleine Wichtel wurde mit Modellbaufarben bemalt.
+Der kleine Wichtel wurde mit Farben bemalt von 3D Model Color by aquarylic.
 
 Modellquelle: littleprintlove
