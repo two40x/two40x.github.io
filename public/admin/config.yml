@@ -1,0 +1,136 @@
+# Einstellungen für den Admin-Bereich (Sveltia CMS) unter /admin
+# Hier wird festgelegt, welche Felder beim Anlegen eines Modells abgefragt werden.
+
+backend:
+  name: github
+  repo: two40-druck/two40-druck.github.io
+  branch: main
+
+logo_url: /favicon-512.png
+
+# Fotos werden beim Hochladen verkleinert und als WebP gespeichert.
+# Dabei gehen versteckte Foto-Infos (z. B. GPS-Ort) verloren – gewollt, zum Schutz.
+media_folder: src/assets/uploads
+public_folder: /src/assets/uploads
+media_libraries:
+  default:
+    config:
+      max_file_size: 20000000
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2400
+          height: 2400
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: modelle
+    label: Modelle
+    label_singular: Modell
+    description: Hier fügst du neue 3D-Druck-Modelle hinzu oder änderst bestehende.
+    folder: src/content/modelle
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    delete: true
+    slug: '{{titel}}'
+    identifier_field: titel
+    summary: '{{titel}} · {{kategorie}}'
+    sortable_fields: [datum, titel, kategorie]
+    fields:
+      - name: titel
+        label: Name des Modells
+        widget: string
+      - name: kategorie
+        label: Kategorie
+        widget: relation
+        collection: kategorien
+        value_field: name
+        search_fields: [name]
+        display_fields: [name]
+        hint: Fehlt eine Kategorie? Lege sie links unter „Kategorien“ an.
+      - name: datum
+        label: Gedruckt am
+        widget: datetime
+        time_format: false
+        format: YYYY-MM-DD
+      - name: bilder
+        label: Fotos
+        widget: image
+        multiple: true
+        min: 1
+        max: 8
+        hint: Das erste Foto wird groß gezeigt. Am besten vor ruhigem Hintergrund fotografieren.
+      - name: body
+        label: Beschreibung
+        widget: markdown
+        minimal: true
+        buttons: [bold, italic]
+        editor_components: []
+        hint: Zwei, drei Sätze – was ist es, warum hast du es gedruckt, was war knifflig?
+      - name: material
+        label: Material (optional)
+        widget: string
+        required: false
+        hint: z. B. PLA, PETG
+      - name: druckzeit
+        label: Druckzeit (optional)
+        widget: string
+        required: false
+        hint: z. B. 3 h 20 min
+      - name: schichthoehe
+        label: Schichthöhe (optional)
+        widget: string
+        required: false
+        hint: z. B. 0,2 mm
+      - name: entwurf
+        label: Noch nicht zeigen (Entwurf)
+        widget: boolean
+        required: false
+        default: false
+
+  - name: kategorien
+    label: Kategorien
+    label_singular: Kategorie
+    description: Die Abschnitte der Sammlung. Die Reihenfolge bestimmt, was weiter oben steht.
+    folder: src/content/kategorien
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: '{{name}}'
+    identifier_field: name
+    sortable_fields: [reihenfolge, name]
+    fields:
+      - name: name
+        label: Name der Kategorie
+        widget: string
+      - name: reihenfolge
+        label: Reihenfolge
+        widget: number
+        value_type: int
+        default: 50
+        hint: Kleine Zahl = weiter oben auf der Seite.
+
+  - name: einstellungen
+    label: Texte der Seite
+    files:
+      - name: seite
+        label: Texte der Seite
+        file: src/content/einstellungen/seite.json
+        format: json
+        fields:
+          - { name: kuenstlername, label: Künstlername, widget: string }
+          - name: beschreibung_fuer_suchmaschinen
+            label: Kurzbeschreibung für Google
+            widget: text
+            hint: Ein Satz, der in Suchergebnissen erscheint.

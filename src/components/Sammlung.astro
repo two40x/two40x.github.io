@@ -1,0 +1,386 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+
+const datumFormat = new Intl.DateTimeFormat('de-DE', { month: '2-digit', year: 'numeric' });
+
+// Alle veröffentlichten Modelle, neueste zuerst.
+const modelle = (await getCollection('modelle', ({ data }) => !data.entwurf)).sort(
+  (a, b) => b.data.datum.getTime() - a.data.datum.getTime(),
+);
+
+// Kategorien in der festgelegten Reihenfolge. Modelle ohne passende Kategorie landen unter „Sonstiges“.
+const kategorien = (await getCollection('kategorien')).sort(
+  (a, b) => a.data.reihenfolge - b.data.reihenfolge || a.data.name.localeCompare(b.data.name, 'de'),
+);
+const namen = new Set(kategorien.map((k) => k.data.name));
+const gruppen = kategorien
+  .map((k) => ({
+    name: k.data.name,
+    anker: `kategorie-${k.id}`,
+    modelle: modelle.filter(
+      (m) => m.data.kategorie === k.data.name || (k.data.name === 'Sonstiges' && !namen.has(m.data.kategorie)),
+    ),
+  }))
+  .filter((g) => g.modelle.length > 0);
+
+// Fortlaufende Nummer pro Modell (das älteste ist Nr. 001).
+const nummer = new Map(
+  [...modelle].reverse().map((m, i) => [m.id, `Nr. ${String(i + 1).padStart(3, '0')}`]),
+);
+
+const inhalte = new Map(
+  await Promise.all(modelle.map(async (m) => [m.id, (await render(m)).Content] as const)),
+);
+
+// So viele Modelle pro Kategorie sind sofort sichtbar, der Rest klappt per Knopf auf.
+const SICHTBAR = 8;
+---
+
+<section id="sammlung" class="kopf huelle" aria-labelledby="sammlung-titel">
+  <p class="etikett">Die Sammlung</p>
+  <h2 id="sammlung-titel" class="titel riesig">Frisch aus<br />dem Drucker</h2>
+  {
+    gruppen.length > 1 && (
+      <nav class="springen" aria-label="Zu einer Kategorie springen">
+        <span>Springen zu:</span>
+        {gruppen.map((g) => (
+          <a href={`#${g.anker}`}>{g.name}</a>
+        ))}
+      </nav>
+    )
+  }
+</section>
+
+{
+  gruppen.map((g, gi) => (
+    <section id={g.anker} class="gruppe huelle" aria-labelledby={`${g.anker}-titel`}>
+      <div class="trenner">
+        <span class="etikett-zahl">{String(gi + 1).padStart(2, '0')}</span>
+        <h3 id={`${g.anker}-titel`} class="titel kategorie">
+          {g.name}
+        </h3>
+        <span class="anzahl">{g.modelle.length}</span>
+      </div>
+
+      <div class="raster">
+        {g.modelle.map((m, mi) => {
+          const [haupt, zweites] = m.data.bilder;
+          const Inhalt = inhalte.get(m.id)!;
+          const daten = [m.data.material, m.data.druckzeit, m.data.schichthoehe].filter(Boolean);
+          return (
+            <article class:list={['karte', 'gleiten', { mehr: mi >= SICHTBAR }]} style="--von: 0px">
+              <div class:list={['bild', { wechsel: zweites }]}>
+                <Image
+                  src={haupt}
+                  alt={`${m.data.titel} – Foto 1`}
+                  widths={[400, 640, 900]}
+                  sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 300px"
+                  class="foto"
+                />
+                {zweites && (
+                  <Image
+                    src={zweites}
+                    alt={`${m.data.titel} – Foto 2`}
+                    widths={[400, 640, 900]}
+                    sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 300px"
+                    class="foto zweites"
+                  />
+                )}
+              </div>
+              <div class="schild">
+                <p class="meta">
+                  {nummer.get(m.id)} · <time datetime={m.data.datum.toISOString().slice(0, 10)}>{datumFormat.format(m.data.datum)}</time>
+                </p>
+                <h4 class="titel name">{m.data.titel}</h4>
+                <div class="beschreibung">
+                  <Inhalt />
+                </div>
+                {daten.length > 0 && (
+                  <ul class="druckdaten" aria-label="Druckdaten">
+                    {daten.map((d) => (
+                      <li>{d}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {g.modelle.length > SICHTBAR && (
+        <button type="button" class="alle" data-alle aria-expanded="false">
+          <span class="zu">Alle {g.modelle.length} {g.name} zeigen</span>
+          <span class="auf">Weniger zeigen</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+      )}
+    </section>
+  ))
+}
+
+{
+  modelle.length === 0 && (
+    <p class="huelle leer">Hier erscheinen bald die ersten Modelle.</p>
+  )
+}
+
+<style>
+  .kopf {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 120px;
+    padding-bottom: 24px;
+  }
+  .riesig {
+    font-size: clamp(44px, 6vw, 88px);
+  }
+  .springen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .springen span {
+    font-size: 14px;
+    color: var(--stein);
+    margin-right: 6px;
+  }
+  .springen a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--graphit);
+    color: var(--graphit);
+    text-decoration: none;
+    font-size: 15px;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .springen a:hover {
+    background: var(--graphit);
+    color: var(--wand);
+  }
+
+  .gruppe {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    padding-top: 72px;
+    padding-bottom: 24px;
+    scroll-margin-top: 24px;
+  }
+  .trenner {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    border-bottom: 1px solid var(--linie);
+    padding-bottom: 18px;
+  }
+  .etikett-zahl,
+  .anzahl {
+    font-family: var(--schrift-etikett);
+    font-size: 14px;
+    color: var(--glut);
+  }
+  .anzahl {
+    margin-left: auto;
+    color: var(--stein);
+  }
+  .kategorie {
+    font-size: clamp(32px, 4vw, 56px);
+  }
+
+  /* ---------- Raster mit Karten ---------- */
+  .raster {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 32px 24px;
+  }
+  :global(.js) .karte.mehr {
+    display: none;
+  }
+  :global(.js) .gruppe.offen .karte.mehr {
+    display: flex;
+  }
+  .karte {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .bild {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--flaeche);
+  }
+  .foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      opacity 0.5s ease,
+      scale 0.6s var(--weich);
+  }
+  /* Mit der Maus über die Karte: zweites Foto blendet ein. */
+  .zweites {
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .karte:hover .foto {
+      scale: 1.04;
+    }
+    .karte:hover .wechsel .zweites {
+      opacity: 1;
+    }
+  }
+  .schild {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .meta {
+    margin: 0;
+    font-family: var(--schrift-etikett);
+    font-size: 12px;
+    color: var(--glut);
+  }
+  .name {
+    font-stretch: 112%;
+    font-size: 22px;
+    line-height: 1.1;
+  }
+  .beschreibung {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #3e3f43;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .beschreibung :global(p) {
+    margin: 0;
+    display: inline;
+  }
+  .druckdaten {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    font-family: var(--schrift-etikett);
+    font-size: 11px;
+  }
+  .druckdaten li {
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: var(--kreide);
+  }
+
+  /* ---------- Knopf „Alle zeigen“ ---------- */
+  .alle {
+    display: none;
+    align-self: center;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    border: 1px solid var(--graphit);
+    background: transparent;
+    color: var(--graphit);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  :global(.js) .alle {
+    display: inline-flex;
+  }
+  .alle:hover {
+    background: var(--graphit);
+    color: var(--wand);
+  }
+  .alle .auf,
+  .offen .alle .zu {
+    display: none;
+  }
+  .offen .alle .auf {
+    display: inline;
+  }
+  .alle svg {
+    transition: rotate 0.3s var(--weich);
+  }
+  .offen .alle svg {
+    rotate: 180deg;
+  }
+
+  @media (max-width: 600px) {
+    .raster {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 14px;
+    }
+    .name {
+      font-size: 17px;
+    }
+    .beschreibung {
+      font-size: 14px;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+    .druckdaten li:nth-child(n + 2) {
+      display: none;
+    }
+  }
+
+  .leer {
+    padding-block: 48px;
+    color: var(--stein);
+  }
+
+</style>
+
+<script>
+  // „Alle zeigen“ klappt die restlichen Modelle einer Kategorie direkt darunter auf.
+  document.querySelectorAll<HTMLButtonElement>('[data-alle]').forEach((knopf) => {
+    knopf.addEventListener('click', () => {
+      const gruppe = knopf.closest('.gruppe');
+      if (!gruppe) return;
+      const offen = gruppe.classList.toggle('offen');
+      knopf.setAttribute('aria-expanded', String(offen));
+      gruppe.querySelectorAll('.karte.mehr').forEach((k) => k.classList.add('sichtbar'));
+      if (!offen) gruppe.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Ersatz-Einblenden für Browser ohne Scroll-Animationen.
+  if (!CSS.supports('animation-timeline: view()') && 'IntersectionObserver' in window) {
+    const beobachter = new IntersectionObserver(
+      (eintraege) => {
+        for (const e of eintraege) {
+          if (e.isIntersecting) {
+            e.target.classList.add('sichtbar');
+            beobachter.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.15 },
+    );
+    document.querySelectorAll('.gleiten').forEach((el) => beobachter.observe(el));
+  } else {
+    document.querySelectorAll('.gleiten').forEach((el) => el.classList.add('sichtbar'));
+  }
+</script>

@@ -1,0 +1,58 @@
+---
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Buehne from '../components/Buehne.astro';
+import Sammlung from '../components/Sammlung.astro';
+
+const seite = await getEntry('einstellungen', 'seite');
+if (!seite) throw new Error('src/content/einstellungen/seite.json fehlt');
+const s = seite.data;
+---
+
+<Layout titel={`${s.kuenstlername} – 3D Design & Creation`} beschreibung={s.beschreibung_fuer_suchmaschinen}>
+  <Buehne kuenstlername={s.kuenstlername} />
+  <main>
+    <Sammlung />
+  </main>
+  <footer class="fuss">
+    <div class="huelle zeile">
+      <span class="marke">{s.kuenstlername}</span>
+      <span>Alle Modelle selbst gedruckt · keine Cookies, kein Tracking</span>
+    </div>
+  </footer>
+</Layout>
+
+<style>
+  /* Dezente Lichtkanten wie im Startbild. Sie wiederholen sich die Seite hinunter
+     (links und rechts versetzt) und scrollen ganz normal mit. */
+  main {
+    background:
+      url('/deko-links.svg') left 0 top 0 / auto 1400px repeat-y,
+      url('/deko-rechts.svg') right 0 top 700px / auto 1400px repeat-y;
+  }
+  @media (max-width: 700px) {
+    main {
+      background-size: auto 900px, auto 900px;
+      background-position: left 0 top 0, right 0 top 450px;
+    }
+  }
+  .fuss {
+    margin-top: 120px;
+    background: var(--graphit);
+    color: #a3a5aa;
+    font-size: 14px;
+  }
+  .zeile {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-block: 40px;
+  }
+  .marke {
+    font-family: var(--schrift-titel);
+    font-stretch: 125%;
+    font-weight: 800;
+    color: var(--wand);
+  }
+</style>

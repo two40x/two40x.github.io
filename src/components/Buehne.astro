@@ -1,0 +1,326 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/two40-logo.png';
+// Platzhalter-Objekt für die Bühne. Später einfach durch ein eigenes, freigestelltes Foto (PNG) ersetzen.
+import objekt from '../assets/platzhalter-krake.png';
+// Feststehendes Hintergrundbild der Startseite.
+import hintergrund from '../assets/hintergrund-start.webp';
+
+interface Props {
+  kuenstlername: string;
+}
+const { kuenstlername } = Astro.props;
+---
+
+<header class="buehne" data-buehne>
+  {
+    /* Das Hintergrundbild zweimal: linke und rechte Hälfte. Beim Scrollen gleiten sie nach außen. */
+    ['links', 'rechts'].map((seite) => (
+      <Image
+        src={hintergrund}
+        alt=""
+        aria-hidden="true"
+        widths={[800, 1280, 1672]}
+        sizes="100vw"
+        loading="eager"
+        class={`hintergrund ${seite}`}
+      />
+    ))
+  }
+  <div class="kopf">
+    <h1 class="logo-titel">
+      <Image
+        src={logo}
+        alt={`${kuenstlername} – 3D Design & Creation`}
+        widths={[480, 760, 1100, 1500]}
+        sizes="(max-width: 700px) 74vw, 470px"
+        loading="eager"
+        fetchpriority="high"
+        class="logo"
+      />
+    </h1>
+  </div>
+
+  <div class="vitrine" aria-hidden="true">
+    <div class="licht"></div>
+    <div class="kippen" data-kippen>
+      <div class="platz">
+      <div class="schweben">
+        <Image
+          src={objekt}
+          alt=""
+          widths={[480, 760, 1100]}
+          sizes="(max-width: 700px) 92vw, 720px"
+          class="objekt"
+          loading="eager"
+        />
+      </div>
+      <div class="sockel"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="unten">
+    <p class="motto">Schicht für Schicht <span class="orange">zur Form</span></p>
+    <svg class="pfeil" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v16M6 14l6 6 6-6"></path></svg>
+  </div>
+</header>
+
+<style>
+  /* ---------- Bühne: alles mittig untereinander ---------- */
+  .buehne {
+    position: relative;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: max(640px, 100svh);
+    padding: clamp(36px, 6vh, 64px) 24px 28px;
+    color: var(--wand);
+    background-color: #1c110d; /* = Farbe der Bildmitte, damit keine Kante sichtbar wird */
+  }
+  /* Hintergrundbild: bewegt sich nicht, füllt die ganze Bühne. */
+  .hintergrund {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+  }
+  /* Weiche Übergänge statt harter Schnittkante in der Mitte. */
+  .hintergrund.links {
+    mask-image: linear-gradient(to right, #000 38%, transparent 50%);
+  }
+  .hintergrund.rechts {
+    mask-image: linear-gradient(to left, #000 38%, transparent 50%);
+  }
+
+  .kopf {
+    position: relative;
+    z-index: 2;
+    width: min(470px, 74vw);
+  }
+  .logo-titel {
+    margin: 0;
+  }
+  .logo {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: logo-auftritt 1.1s var(--weich) both;
+  }
+  @keyframes logo-auftritt {
+    from {
+      opacity: 0;
+      filter: blur(8px);
+      scale: 0.97;
+    }
+  }
+
+  /* ---------- Schwebendes Objekt ---------- */
+  .vitrine {
+    position: relative;
+    flex: 1;
+    width: min(680px, 100%);
+    min-height: 300px;
+    perspective: 1200px;
+    animation: objekt-auftritt 1.3s 0.25s var(--weich) both;
+  }
+  @keyframes objekt-auftritt {
+    from {
+      opacity: 0;
+      translate: 0 40px;
+    }
+  }
+  /* Warmes Leuchten hinter dem Objekt, folgt leicht der Maus. */
+  .licht {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 120%;
+    aspect-ratio: 1.6;
+    translate: calc(-50% + var(--mx, 0px)) calc(-50% + var(--my, 0px));
+    background: radial-gradient(closest-side, rgba(251, 117, 5, 0.3), rgba(251, 117, 5, 0.08) 55%, transparent);
+    transition: translate 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .kippen {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transform: rotateX(var(--kx, 8deg)) rotateY(var(--ky, 0deg));
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .platz {
+    position: relative;
+    width: 100%;
+  }
+  .schweben {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    animation: wippen 5s ease-in-out infinite;
+  }
+  @keyframes wippen {
+    50% {
+      translate: 0 -14px;
+      rotate: -1.2deg;
+    }
+  }
+  .objekt {
+    display: block;
+    width: 100%;
+    max-height: 46vh;
+    object-fit: contain;
+    height: auto;
+    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
+  }
+  .sockel {
+    position: absolute;
+    left: 50%;
+    bottom: -4%;
+    width: 70%;
+    height: 40px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(251, 117, 5, 0.3), transparent 70%);
+    filter: blur(8px);
+  }
+
+  /* ---------- Unten: kleiner Satz und Pfeil ---------- */
+  .unten {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  /* Beim Laden kurz einblenden – nur am Satz, damit das Ausblenden beim Scrollen nicht gestört wird. */
+  .motto {
+    animation: unten-auftritt 1s 0.9s ease-out backwards;
+  }
+  @keyframes unten-auftritt {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Gleicher Stil wie „3D DESIGN & CREATION“ im Logo, nur kleiner. */
+  .motto {
+    margin: 0;
+    font-family: var(--schrift-titel);
+    font-stretch: 125%;
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    text-align: center;
+    color: #bdbdbd;
+  }
+  .orange {
+    color: #ff8a1f;
+  }
+  .pfeil {
+    color: #ff8a1f;
+    animation: pfeil 2.4s ease-in-out infinite;
+  }
+  @keyframes pfeil {
+    50% {
+      transform: translateY(6px);
+      opacity: 0.55;
+    }
+  }
+
+  /* ---------- Beim Scrollen ----------
+     Ein kleines Skript (unten) setzt --p von 0 (ganz oben) bis 1 (eine Bildschirmhöhe gescrollt).
+     Das funktioniert in jedem Browser, auch in Safari und Firefox. */
+  .buehne {
+    --p: 0;
+  }
+  .hintergrund.links {
+    translate: calc(min(1, var(--p) / 0.9) * -45%) 0;
+  }
+  .hintergrund.rechts {
+    translate: calc(min(1, var(--p) / 0.9) * 45%) 0;
+  }
+  .kopf {
+    translate: 0 calc(min(1, var(--p) / 0.8) * -60px);
+    opacity: calc(1 - min(1, var(--p) / 0.8));
+    filter: blur(calc(min(1, var(--p) / 0.8) * 6px));
+  }
+  .vitrine .kippen {
+    translate: 0 calc(var(--p) * 45%);
+    scale: calc(1 + var(--p) * 0.15);
+    opacity: calc(1 - var(--p) * 0.85);
+  }
+  .unten {
+    opacity: calc(1 - min(1, var(--p) / 0.45));
+  }
+  .hintergrund,
+  .kopf,
+  .vitrine .kippen,
+  .unten {
+    will-change: translate, opacity;
+  }
+
+  @media (max-width: 700px) {
+    .buehne {
+      min-height: 0;
+      padding: 36px 16px 32px;
+      gap: 8px;
+    }
+    .vitrine {
+      flex: none;
+      min-height: 0;
+      padding-block: 36px 48px;
+    }
+    .kippen {
+      position: relative;
+    }
+    .motto {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+    }
+  }
+</style>
+
+<script>
+  // Das Objekt neigt sich leicht zur Maus hin, das Leuchten wandert mit.
+  const buehne = document.querySelector<HTMLElement>('[data-buehne]');
+  const kippen = document.querySelector<HTMLElement>('[data-kippen]');
+  const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Fortschritt beim Scrollen für die Bühne (Ecken fahren raus, Logo/Text verschwinden, Krake wird größer).
+  if (buehne && !ruhig) {
+    let geplant = false;
+    const aktualisieren = () => {
+      geplant = false;
+      const p = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
+      buehne.style.setProperty('--p', p.toFixed(4));
+    };
+    const anfordern = () => {
+      if (!geplant) {
+        geplant = true;
+        requestAnimationFrame(aktualisieren);
+      }
+    };
+    window.addEventListener('scroll', anfordern, { passive: true });
+    window.addEventListener('resize', anfordern);
+    aktualisieren();
+  }
+
+  if (buehne && kippen && !ruhig) {
+    buehne.addEventListener('pointermove', (e) => {
+      const r = buehne.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      kippen.style.setProperty('--ky', `${x * 16}deg`);
+      kippen.style.setProperty('--kx', `${8 - y * 10}deg`);
+      buehne.style.setProperty('--mx', `${x * 60}px`);
+      buehne.style.setProperty('--my', `${y * 40}px`);
+    });
+  }
+</script>

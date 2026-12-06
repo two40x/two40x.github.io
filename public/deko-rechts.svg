@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 1000" preserveAspectRatio="xMaxYMid meet">
+  <defs>
+    <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="f" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0.028"/><stop offset="1" stop-color="#000" stop-opacity="0.008"/></linearGradient>
+  </defs>
+  <!-- Keil, der von rechts hereinragt, wie im Startbild -->
+  <polygon points="320,260 100,470 320,760" fill="url(#f)"/>
+  <polygon points="320,60 320,200 100,470 40,470" fill="#000" fill-opacity="0.012"/>
+  <g stroke="#ffa04a" fill="none" stroke-linecap="round">
+    <path d="M100 470 L320 760" stroke-width="7" stroke-opacity="0.138" filter="url(#g)"/>
+    <path d="M100 470 L320 760" stroke-width="1.5" stroke-opacity="0.303"/>
+    <path d="M100 470 L320 160" stroke-width="5" stroke-opacity="0.088" filter="url(#g)"/>
+    <path d="M100 470 L320 160" stroke-width="1" stroke-opacity="0.193"/>
+  </g>
+</svg>

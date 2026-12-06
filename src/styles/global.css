@@ -1,0 +1,167 @@
+/* ---------- Grundwerte (Design-Token) ---------- */
+:root {
+  --graphit: #141518;
+  --nacht: #0e0f12;
+  --wand: #ececed;
+  --kreide: #ffffff;
+  --orange: #fb7505;
+  --glut: #a94b00;
+  --tuerkis: #1fa79a;
+  --stein: #54565b;
+  --nebel: #c4c5c8;
+  --linie: #d5d6d9;
+  --flaeche: #e0e1e3;
+
+  --schrift-titel: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --schrift-text: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --schrift-etikett: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --breite: 1240px;
+  --rand: clamp(20px, 5vw, 72px);
+  --weich: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --staerke: 1;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --staerke: 0.35;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--wand);
+  color: var(--graphit);
+  font-family: var(--schrift-text);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--glut);
+}
+
+a:hover {
+  color: var(--graphit);
+}
+
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.nur-vorleser {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.huelle {
+  max-width: var(--breite);
+  margin-inline: auto;
+  padding-inline: var(--rand);
+}
+
+.etikett {
+  font-family: var(--schrift-etikett);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--glut);
+}
+
+.titel {
+  font-family: var(--schrift-titel);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* ---------- Scroll-Effekte ---------- */
+/* Ausstellungsstücke gleiten herein, Zusatzfotos bewegen sich mit Tiefe. */
+@keyframes hereingleiten {
+  from {
+    opacity: 0;
+    translate: calc(var(--von, 0px) * var(--staerke, 1)) 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes tiefe {
+  from {
+    translate: 0 50px;
+  }
+  to {
+    translate: 0 -50px;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .gleiten {
+    animation: hereingleiten linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+  .tiefe {
+    animation: tiefe linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+}
+
+/* Ersatz für Browser ohne Scroll-Animationen (z. B. Firefox): einmal einblenden. */
+@supports not (animation-timeline: view()) {
+  .js .gleiten {
+    opacity: 0;
+    translate: calc(var(--von, 0px) * var(--staerke, 1)) 0;
+    transition:
+      opacity 0.8s var(--weich),
+      translate 0.8s var(--weich);
+  }
+  .js .gleiten.sichtbar {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .js .gleiten {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+}
