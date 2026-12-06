@@ -1,5 +1,5 @@
 ---
-titel: 'Beispiel: Fidget Stern'
+titel: Fidget Stern
 kategorie: Fidget
 datum: 2026-11-03
 bilder:
