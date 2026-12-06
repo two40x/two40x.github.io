@@ -3,7 +3,7 @@
 
 backend:
   name: github
-  repo: two40-druck/two40-druck.github.io
+  repo: two40x/two40x.github.io
   branch: main
 
 logo_url: /favicon-512.png
