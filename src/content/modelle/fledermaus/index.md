@@ -1,6 +1,6 @@
 ---
 titel: Fledermaus
-kategorie: Figuren
+kategorie: Tiere
 datum: 2026-12-06
 bilder:
   - a7f2b75e-e4c3-4fce-9382-ace5a23de0d8.webp
