@@ -2,8 +2,6 @@
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 
-const datumFormat = new Intl.DateTimeFormat('de-DE', { month: '2-digit', year: 'numeric' });
-
 // Alle veröffentlichten Modelle, neueste zuerst.
 const modelle = (await getCollection('modelle', ({ data }) => !data.entwurf)).sort(
   (a, b) => b.data.datum.getTime() - a.data.datum.getTime(),
@@ -24,10 +22,6 @@ const gruppen = kategorien
   }))
   .filter((g) => g.modelle.length > 0);
 
-// Fortlaufende Nummer pro Modell (das älteste ist Nr. 001).
-const nummer = new Map(
-  [...modelle].reverse().map((m, i) => [m.id, `Nr. ${String(i + 1).padStart(3, '0')}`]),
-);
 
 const inhalte = new Map(
   await Promise.all(modelle.map(async (m) => [m.id, (await render(m)).Content] as const)),
@@ -53,14 +47,12 @@ const SICHTBAR = 8;
 </section>
 
 {
-  gruppen.map((g, gi) => (
+  gruppen.map((g) => (
     <section id={g.anker} class="gruppe huelle" aria-labelledby={`${g.anker}-titel`}>
       <div class="trenner">
-        <span class="etikett-zahl">{String(gi + 1).padStart(2, '0')}</span>
         <h3 id={`${g.anker}-titel`} class="titel kategorie">
           {g.name}
         </h3>
-        <span class="anzahl">{g.modelle.length}</span>
       </div>
 
       <div class="raster">
@@ -89,13 +81,14 @@ const SICHTBAR = 8;
                 )}
               </div>
               <div class="schild">
-                <p class="meta">
-                  {nummer.get(m.id)} · <time datetime={m.data.datum.toISOString().slice(0, 10)}>{datumFormat.format(m.data.datum)}</time>
-                </p>
                 <h4 class="titel name">{m.data.titel}</h4>
-                <div class="beschreibung">
+                <div class="beschreibung" data-text>
                   <Inhalt />
                 </div>
+                <button type="button" class="weiter" data-weiter aria-expanded="false" hidden>
+                  <span class="zu">Weiterlesen</span>
+                  <span class="auf">Weniger</span>
+                </button>
                 {daten.length > 0 && (
                   <ul class="druckdaten" aria-label="Druckdaten">
                     {daten.map((d) => (
@@ -181,16 +174,6 @@ const SICHTBAR = 8;
     border-bottom: 1px solid var(--linie);
     padding-bottom: 18px;
   }
-  .etikett-zahl,
-  .anzahl {
-    font-family: var(--schrift-etikett);
-    font-size: 14px;
-    color: var(--glut);
-  }
-  .anzahl {
-    margin-left: auto;
-    color: var(--stein);
-  }
   .kategorie {
     font-size: clamp(32px, 4vw, 56px);
   }
@@ -200,6 +183,7 @@ const SICHTBAR = 8;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 32px 24px;
+    align-items: start;
   }
   :global(.js) .karte.mehr {
     display: none;
@@ -247,12 +231,6 @@ const SICHTBAR = 8;
     flex-direction: column;
     gap: 8px;
   }
-  .meta {
-    margin: 0;
-    font-family: var(--schrift-etikett);
-    font-size: 12px;
-    color: var(--glut);
-  }
   .name {
     font-stretch: 112%;
     font-size: 22px;
@@ -270,6 +248,41 @@ const SICHTBAR = 8;
   }
   .beschreibung :global(p) {
     margin: 0;
+    display: inline;
+  }
+  .karte.offen .beschreibung {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    overflow: visible;
+  }
+  .karte.offen .beschreibung :global(p) {
+    display: block;
+    margin: 0 0 0.7em;
+  }
+  /* „Weiterlesen“: erscheint nur, wenn der Text länger ist als die Vorschau. */
+  .weiter {
+    align-self: flex-start;
+    margin: -2px 0 0;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--glut);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .weiter[hidden] {
+    display: none;
+  }
+  .weiter .auf,
+  .karte.offen .weiter .zu {
+    display: none;
+  }
+  .karte.offen .weiter .auf {
     display: inline;
   }
   .druckdaten {
@@ -354,6 +367,29 @@ const SICHTBAR = 8;
 </style>
 
 <script>
+  // „Weiterlesen“ nur bei Texten zeigen, die abgeschnitten sind.
+  const knoepfePruefen = () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-weiter]').forEach((knopf) => {
+      const karte = knopf.closest('.karte');
+      const text = karte?.querySelector<HTMLElement>('[data-text]');
+      if (!karte || !text || karte.classList.contains('offen')) return;
+      knopf.hidden = text.scrollHeight <= text.clientHeight + 2;
+    });
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-weiter]').forEach((knopf) => {
+    knopf.addEventListener('click', () => {
+      const karte = knopf.closest('.karte');
+      if (!karte) return;
+      const offen = karte.classList.toggle('offen');
+      knopf.setAttribute('aria-expanded', String(offen));
+    });
+  });
+  knoepfePruefen();
+  window.addEventListener('resize', knoepfePruefen);
+  document.fonts?.ready.then(knoepfePruefen);
+  // Beim Aufklappen einer Kategorie („Alle zeigen“) neu prüfen.
+  document.querySelectorAll('[data-alle]').forEach((k) => k.addEventListener('click', () => requestAnimationFrame(knoepfePruefen)));
+
   // „Alle zeigen“ klappt die restlichen Modelle einer Kategorie direkt darunter auf.
   document.querySelectorAll<HTMLButtonElement>('[data-alle]').forEach((knopf) => {
     knopf.addEventListener('click', () => {
