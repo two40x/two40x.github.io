@@ -508,6 +508,17 @@ const SICHTBAR = 8;
     });
   });
 
+  // Am Computer: Geht die Maus vom Bild weg, ist es wieder wie am Anfang –
+  // beim nächsten Darüberfahren wechselt das Foto also wieder von selbst.
+  document.querySelectorAll<HTMLElement>('[data-fotos].wechsel').forEach((bild) => {
+    bild.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || !bild.classList.contains('geblaettert')) return;
+      bild.classList.remove('geblaettert');
+      const fotos = bild.querySelectorAll('.foto');
+      fotos.forEach((f, i) => f.classList.toggle('aktiv', i === 0));
+    });
+  });
+
   // „Weiterlesen“ nur bei Texten zeigen, die abgeschnitten sind.
   const knoepfePruefen = () => {
     document.querySelectorAll<HTMLButtonElement>('[data-weiter]').forEach((knopf) => {
