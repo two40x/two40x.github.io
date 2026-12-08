@@ -12,3 +12,5 @@ entwurf: false
 ---
 
 Im Dunkeln zeigen die nachtleuchtenden blauen Elemente ihren besonderen Effekt.
+
+Modellquelle: Willi 3D
