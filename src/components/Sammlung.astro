@@ -276,27 +276,26 @@ const SICHTBAR = 8;
       opacity 0.5s ease,
       scale 0.6s var(--weich);
   }
-  /* Mit der Maus über die Karte: zweites Foto blendet ein. */
-  .zweites {
+  /* Mit der Maus über die Karte: zweites Foto blendet ein
+     (solange man nicht selbst mit den Pfeilen geblättert hat). */
+  .zweites,
+  .weitere {
     opacity: 0;
   }
   @media (hover: hover) {
     .karte:hover .foto {
       scale: 1.04;
     }
-    .karte:hover .wechsel .zweites {
+    .karte:hover .wechsel:not(.geblaettert) .zweites {
       opacity: 1;
     }
   }
-  /* Fotos ab Nummer 3 gibt es nur zum Blättern am Handy. */
-  .weitere {
-    opacity: 0;
-  }
 
-  /* ---------- Am Handy: mit Pfeilen durch die Fotos blättern ---------- */
+  /* ---------- Pfeile zum Blättern durch die Fotos (Handy und Computer) ---------- */
   .blaettern {
     display: none;
   }
+  /* Am Handy gilt immer das gewählte Foto, am Computer erst nach dem ersten Pfeil-Klick. */
   @media (hover: none) {
     :global(.js) .wechsel .foto {
       opacity: 0;
@@ -304,45 +303,55 @@ const SICHTBAR = 8;
     :global(.js) .wechsel .foto.aktiv {
       opacity: 1;
     }
-    /* Kleine Pfeile unten im Bild. Der sichtbare Kreis ist klein,
-       die Tippfläche drumherum etwas größer, damit man ihn gut trifft. */
-    :global(.js) .wechsel .blaettern {
-      position: absolute;
-      bottom: 2px;
-      z-index: 1;
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--graphit);
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .blaettern::before {
-      content: '';
-      position: absolute;
-      inset: 7px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-    }
-    .blaettern svg {
-      position: relative;
-      width: 11px;
-      height: 11px;
-    }
-    .blaettern.zurueck {
-      left: 2px;
-    }
-    .blaettern.weiter-foto {
-      right: 2px;
-    }
-    .blaettern:active {
-      scale: 0.92;
-    }
+  }
+  :global(.js) .wechsel.geblaettert .foto {
+    opacity: 0;
+  }
+  :global(.js) .wechsel.geblaettert .foto.aktiv {
+    opacity: 1;
+  }
+  /* Kleine Pfeile unten im Bild. Der sichtbare Kreis ist klein,
+     die Tippfläche drumherum etwas größer, damit man ihn gut trifft. */
+  :global(.js) .wechsel .blaettern {
+    position: absolute;
+    bottom: 2px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--graphit);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .blaettern::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    transition: background 0.2s;
+  }
+  .blaettern:hover::before {
+    background: #fff;
+  }
+  .blaettern svg {
+    position: relative;
+    width: 11px;
+    height: 11px;
+  }
+  .blaettern.zurueck {
+    left: 2px;
+  }
+  .blaettern.weiter-foto {
+    right: 2px;
+  }
+  .blaettern:active {
+    scale: 0.92;
   }
   .schild {
     display: flex;
@@ -482,14 +491,19 @@ const SICHTBAR = 8;
 </style>
 
 <script>
-  // Am Handy: Pfeile blättern durch die Fotos eines Modells (am Ende geht es wieder von vorn los).
+  // Pfeile blättern durch die Fotos eines Modells (am Ende geht es wieder von vorn los).
   document.querySelectorAll<HTMLButtonElement>('[data-blaettern]').forEach((pfeil) => {
     pfeil.addEventListener('click', () => {
       const fotos = [...(pfeil.closest('[data-fotos]')?.querySelectorAll<HTMLElement>('.foto') ?? [])];
-      if (fotos.length < 2) return;
-      const jetzt = Math.max(0, fotos.findIndex((f) => f.classList.contains('aktiv')));
+      const bild = pfeil.closest('[data-fotos]');
+      if (!bild || fotos.length < 2) return;
+      // Am Computer zeigt das Darüberfahren schon Foto 2 – von dort aus weiterblättern.
+      const zeigtFoto2 = !bild.classList.contains('geblaettert') && bild.matches(':hover') && matchMedia('(hover: hover)').matches;
+      const gewaehlt = Math.max(0, fotos.findIndex((f) => f.classList.contains('aktiv')));
+      const jetzt = zeigtFoto2 ? 1 : gewaehlt;
+      bild.classList.add('geblaettert');
       const neu = (jetzt + Number(pfeil.dataset.blaettern) + fotos.length) % fotos.length;
-      fotos[jetzt].classList.remove('aktiv');
+      fotos[gewaehlt].classList.remove('aktiv');
       fotos[neu].classList.add('aktiv');
     });
   });
