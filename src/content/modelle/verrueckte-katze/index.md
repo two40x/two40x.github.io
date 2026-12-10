@@ -12,3 +12,5 @@ entwurf: false
 ---
 
 Klein, kugelrund und mit großen Augen unterwegs. Die Augen sind beweglich.
+
+Modellquelle: IsMowMow
