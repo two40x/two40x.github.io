@@ -11,3 +11,5 @@ entwurf: false
 ---
 
 Tolle Spardose im 3D-Drucker Design. Mit silbernem Filament gedruckt.
+
+Modellquelle: 3D Art
