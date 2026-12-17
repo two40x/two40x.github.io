@@ -11,3 +11,5 @@ entwurf: false
 ---
 
 "Ein Hauch von Sommer" - frisch gedruckt.
+
+Modellquelle: NF
