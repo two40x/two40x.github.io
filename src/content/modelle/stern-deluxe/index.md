@@ -10,3 +10,5 @@ entwurf: false
 ---
 
 Hier habe ich eine Variante mit Farbverlauf gedruckt.
+
+Modellquelle: BigDeX
