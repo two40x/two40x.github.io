@@ -98,6 +98,67 @@ collections:
         required: false
         default: false
 
+  - name: projekte
+    label: Aktuelle Projekte
+    label_singular: Projekt
+    description: Der große Bereich über den Kategorien. Hier stellst du vor, woran du gerade arbeitest.
+    folder: src/content/projekte
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    delete: true
+    slug: '{{titel}}'
+    identifier_field: titel
+    summary: '{{titel}}'
+    fields:
+      - name: titel
+        label: Name des Projekts
+        widget: string
+      - name: logo
+        label: Logo (optional)
+        widget: image
+        required: false
+        hint: Am besten ein PNG mit durchsichtigem Hintergrund. Ohne Logo steht der Name groß da.
+      - name: bilder
+        label: Bilder
+        widget: image
+        multiple: true
+        min: 1
+        max: 8
+        hint: Das erste Bild wird groß gezeigt. Die Bilder werden quadratisch zugeschnitten.
+      - name: body
+        label: Erklärung
+        widget: markdown
+        minimal: true
+        buttons: [bold, italic]
+        editor_components: []
+        hint: Ein paar Sätze – was ist es, wie kam die Idee, was ist knifflig?
+      - name: stand
+        label: Stand (optional)
+        widget: string
+        required: false
+        hint: z. B. Erster Probedruck ist fertig
+      - name: farbe
+        label: Farbe der Fläche
+        widget: select
+        default: creme
+        options:
+          - { label: Creme, value: creme }
+          - { label: Weiß, value: weiss }
+          - { label: Hellblau, value: hellblau }
+          - { label: Dunkel, value: dunkel }
+      - name: reihenfolge
+        label: Reihenfolge
+        widget: number
+        value_type: int
+        default: 1
+        hint: Kleine Zahl = weiter oben.
+      - name: anzeigen
+        label: Auf der Seite zeigen
+        widget: boolean
+        default: true
+
   - name: kategorien
     label: Kategorien
     label_singular: Kategorie

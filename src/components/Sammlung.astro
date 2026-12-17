@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
+import Projekte from './Projekte.astro';
 
 // Alle veröffentlichten Modelle, neueste zuerst.
 const modelle = (await getCollection('modelle', ({ data }) => !data.entwurf)).sort(
@@ -59,6 +60,8 @@ const SICHTBAR = 8;
     )
   }
 </section>
+
+<Projekte />
 
 {
   gruppen.map((g) => (

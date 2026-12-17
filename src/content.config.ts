@@ -28,6 +28,21 @@ const kategorien = defineCollection({
   }),
 });
 
+// Aktuelle Projekte: großer Bereich über den Kategorien, ein Ordner je Projekt.
+const projekte = defineCollection({
+  loader: glob({ base: './src/content/projekte', pattern: '**/index.md' }),
+  schema: ({ image }) =>
+    z.object({
+      titel: z.string(),
+      logo: image().optional(),
+      bilder: z.array(image()).min(1),
+      stand: z.string().optional(),
+      farbe: z.enum(['creme', 'weiss', 'hellblau', 'dunkel']).default('creme'),
+      reihenfolge: z.number().default(1),
+      anzeigen: z.boolean().default(true),
+    }),
+});
+
 // Allgemeine Texte der Seite.
 const einstellungen = defineCollection({
   loader: glob({ base: './src/content/einstellungen', pattern: '*.json' }),
@@ -37,4 +52,4 @@ const einstellungen = defineCollection({
   }),
 });
 
-export const collections = { modelle, kategorien, einstellungen };
+export const collections = { modelle, projekte, kategorien, einstellungen };

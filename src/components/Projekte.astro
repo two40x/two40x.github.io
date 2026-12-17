@@ -1,0 +1,256 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+
+// Projekte, an denen gerade gearbeitet wird. Ohne Eintrag erscheint der Bereich gar nicht.
+const eintraege = (await getCollection('projekte', ({ data }) => data.anzeigen)).sort(
+  (a, b) => a.data.reihenfolge - b.data.reihenfolge,
+);
+const projekte = await Promise.all(
+  eintraege.map(async (p) => ({ ...p.data, id: p.id, Inhalt: (await render(p)).Content })),
+);
+---
+
+{
+  projekte.length > 0 && (
+    <div class="huelle oben">
+      {/* Gleiche Überschrift mit Linie wie bei den Kategorien („Figuren“, „Tiere“ …). */}
+      <div class="trenner">
+        <h3 class="titel kategorie">{projekte.length > 1 ? 'Aktuelle Projekte' : 'Aktuelles Projekt'}</h3>
+      </div>
+    </div>
+  )
+}
+
+{
+  projekte.map(({ id, titel, logo, bilder, stand, farbe, Inhalt }) => (
+    <section id={`projekt-${id}`} class:list={['projekt', 'huelle', { mitlogo: logo }]} aria-labelledby={`projekt-${id}-titel`}>
+      <div class:list={['feld', farbe]}>
+        <h4 id={`projekt-${id}-titel`} class="titel kopfzeile">
+          {logo ? (
+            <Image src={logo} alt={titel} widths={[600, 1000, 1600]} sizes="(max-width: 800px) 84vw, 820px" class="logo" loading="eager" />
+          ) : (
+            titel
+          )}
+        </h4>
+
+        <div class="inhalt">
+          <div class="galerie" data-galerie>
+            <div class="gross">
+              {bilder.map((b, i) => (
+                <Image
+                  src={b}
+                  alt={`${titel} – Bild ${i + 1}`}
+                  widths={[640, 1000, 1496]}
+                  sizes="(max-width: 800px) 84vw, 620px"
+                  class:list={['aufnahme', { aktiv: i === 0 }]}
+                />
+              ))}
+            </div>
+            {bilder.length > 1 && (
+              <div class="auswahl">
+                {bilder.map((b, i) => (
+                  <button type="button" data-bild={i} aria-label={`Bild ${i + 1} zeigen`} aria-pressed={i === 0 ? 'true' : 'false'}>
+                    <Image src={b} alt="" width={200} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div class="text">
+            <div class="erklaerung">
+              <Inhalt />
+            </div>
+            {stand && (
+              <p class="stand">
+                <span class="lampe" aria-hidden="true" />
+                {stand}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  ))
+}
+
+<style>
+  .oben {
+    padding-top: 72px;
+  }
+  .trenner {
+    border-bottom: 1px solid var(--linie);
+    padding-bottom: 18px;
+  }
+  .kategorie {
+    font-size: clamp(32px, 4vw, 56px);
+  }
+  .projekt {
+    --ragt: min(13vw, 140px);
+    --innen: clamp(24px, 4.5vw, 56px);
+    padding-top: 36px;
+    padding-bottom: 24px;
+    scroll-margin-top: 24px;
+  }
+  /* Platz für das Logo, das oben aus der Fläche herausragt. */
+  .mitlogo {
+    padding-top: calc(var(--ragt) + 36px);
+  }
+  .feld {
+    --grund: #ffe6b3;
+    --schrift: #3a1a05;
+    --ton: #8a3d00;
+    padding: var(--innen);
+    border-radius: clamp(28px, 4vw, 48px);
+    background: var(--grund);
+    color: var(--schrift);
+  }
+  .feld.weiss {
+    --grund: #ffffff;
+    --schrift: #141518;
+    --ton: #a94b00;
+  }
+  .feld.hellblau {
+    --grund: #d3e8f2;
+    --schrift: #10222c;
+    --ton: #14566f;
+  }
+  .feld.dunkel {
+    --grund: #141518;
+    --schrift: #ececed;
+    --ton: #fb7505;
+  }
+
+  .kopfzeile {
+    margin: 0 0 clamp(24px, 4vw, 48px);
+    font-size: clamp(40px, 7vw, 88px);
+  }
+  /* Das Logo ragt oben über die Kante der Fläche hinaus. */
+  .logo {
+    display: block;
+    width: min(100%, 820px);
+    height: auto;
+    margin-inline: auto;
+    margin-top: calc(-1 * (var(--innen) + var(--ragt)));
+  }
+
+  .inhalt {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+  .galerie {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .gross {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #f7f7f7;
+  }
+  .aufnahme {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .aufnahme.aktiv {
+    opacity: 1;
+  }
+  .auswahl {
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+    gap: 10px;
+  }
+  :global(.js) .auswahl {
+    display: grid;
+  }
+  .auswahl button {
+    max-width: 110px;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f7f7f7;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .auswahl button[aria-pressed='true'] {
+    outline: 3px solid var(--ton);
+    outline-offset: 2px;
+  }
+  .auswahl button:focus-visible {
+    outline: 3px solid var(--schrift);
+    outline-offset: 2px;
+  }
+  .auswahl img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .erklaerung {
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .erklaerung :global(p) {
+    margin: 0 0 0.8em;
+  }
+  .erklaerung :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .stand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .lampe {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  @media (max-width: 800px) {
+    .inhalt {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .erklaerung {
+      font-size: 16px;
+    }
+  }
+</style>
+
+<script>
+  // Kleines Bild antippen: Es erscheint groß.
+  document.querySelectorAll<HTMLElement>('[data-galerie]').forEach((galerie) => {
+    const gross = galerie.querySelectorAll('.aufnahme');
+    const klein = galerie.querySelectorAll<HTMLButtonElement>('[data-bild]');
+    klein.forEach((knopf, i) => {
+      knopf.addEventListener('click', () => {
+        gross.forEach((b, j) => b.classList.toggle('aktiv', i === j));
+        klein.forEach((k, j) => k.setAttribute('aria-pressed', String(i === j)));
+      });
+    });
+  });
+</script>
