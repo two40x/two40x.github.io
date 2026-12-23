@@ -22,9 +22,10 @@ const projekte = await Promise.all(
   )
 }
 
+<div class:list={['reihe', 'huelle', { neben: projekte.length > 1 }]}>
 {
   projekte.map(({ id, titel, logo, bilder, stand, farbe, Inhalt }) => (
-    <section id={`projekt-${id}`} class:list={['projekt', 'huelle', { mitlogo: logo }]} aria-labelledby={`projekt-${id}-titel`}>
+    <section id={`projekt-${id}`} class:list={['projekt', { mitlogo: logo }]} aria-labelledby={`projekt-${id}-titel`}>
       <div class:list={['feld', farbe]}>
         <h4 id={`projekt-${id}-titel`} class="titel kopfzeile">
           {logo ? (
@@ -59,9 +60,12 @@ const projekte = await Promise.all(
           </div>
 
           <div class="text">
-            <div class="erklaerung">
+            <div class="erklaerung" data-erklaerung>
               <Inhalt />
             </div>
+            <button type="button" class="mehr-text" data-mehr-text aria-expanded="false" hidden>
+              Weiterlesen
+            </button>
             {stand && (
               <p class="stand">
                 <span class="lampe" aria-hidden="true" />
@@ -74,6 +78,7 @@ const projekte = await Promise.all(
     </section>
   ))
 }
+</div>
 
 <style>
   .oben {
@@ -167,14 +172,15 @@ const projekte = await Promise.all(
   }
   .auswahl {
     display: none;
-    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+    flex-wrap: wrap;
     gap: 10px;
   }
   :global(.js) .auswahl {
-    display: grid;
+    display: flex;
   }
   .auswahl button {
-    max-width: 110px;
+    /* Immer fünf in einer Reihe, egal wie viele Bilder es gibt. */
+    flex: 0 0 calc((100% - 40px) / 5);
     aspect-ratio: 1;
     padding: 0;
     border: 0;
@@ -231,6 +237,79 @@ const projekte = await Promise.all(
     background: var(--orange);
   }
 
+  /* ---------- „Weiterlesen“ (am Handy und bei mehreren Projekten) ---------- */
+  .mehr-text {
+    align-self: flex-start;
+    margin: -8px 0 0;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ton);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .mehr-text[hidden] {
+    display: none;
+  }
+  :global(.js) .neben .feld:not(.offen) .erklaerung {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+  :global(.js) .neben .feld:not(.offen) .erklaerung :global(p) {
+    display: inline;
+  }
+
+  /* ---------- Mehrere Projekte: am Computer nebeneinander ---------- */
+  @media (min-width: 900px) {
+    .neben {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+    }
+    /* Ist ein Text aufgeklappt, wächst nur dieser eine Kasten. */
+    .neben:has(.offen) {
+      align-items: start;
+    }
+    .neben .projekt {
+      --ragt: min(5.4vw, 66px);
+      --innen: min(3.2vw, 40px);
+      display: flex;
+      flex-direction: column;
+      padding-top: calc(var(--ragt) + 36px);
+    }
+    .neben .feld {
+      flex: 1;
+      border-radius: 40px;
+    }
+    /* Gleich hohe Kopfzeile, damit die Bilder auf einer Linie stehen. */
+    .neben .kopfzeile {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: min(4.7vw, 58px);
+      margin-bottom: 28px;
+      font-size: min(4vw, 48px);
+    }
+    .neben .logo {
+      margin-bottom: auto;
+    }
+    .neben .inhalt {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .neben .erklaerung {
+      font-size: 17px;
+    }
+  }
+
   @media (max-width: 800px) {
     .inhalt {
       grid-template-columns: minmax(0, 1fr);
@@ -242,6 +321,27 @@ const projekte = await Promise.all(
 </style>
 
 <script>
+  // „Weiterlesen“ klappt den ganzen Text auf. Der Knopf erscheint nur, wenn etwas abgeschnitten ist.
+  const mehrKnoepfe = document.querySelectorAll<HTMLButtonElement>('[data-mehr-text]');
+  const mehrPruefen = () => {
+    mehrKnoepfe.forEach((knopf) => {
+      const feld = knopf.closest('.feld');
+      const text = feld?.querySelector<HTMLElement>('[data-erklaerung]');
+      if (!feld || !text || feld.classList.contains('offen')) return;
+      knopf.hidden = text.scrollHeight <= text.clientHeight + 2;
+    });
+  };
+  mehrKnoepfe.forEach((knopf) => {
+    knopf.addEventListener('click', () => {
+      const offen = knopf.closest('.feld')?.classList.toggle('offen') ?? false;
+      knopf.setAttribute('aria-expanded', String(offen));
+      knopf.textContent = offen ? 'Weniger' : 'Weiterlesen';
+    });
+  });
+  mehrPruefen();
+  window.addEventListener('resize', mehrPruefen);
+  document.fonts?.ready.then(mehrPruefen);
+
   // Kleines Bild antippen: Es erscheint groß.
   document.querySelectorAll<HTMLElement>('[data-galerie]').forEach((galerie) => {
     const gross = galerie.querySelectorAll('.aufnahme');
